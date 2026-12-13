@@ -1,19 +1,38 @@
 # GestureFlow
 
-Eine kleine Android-App, die Wisch- und Tipp-Gesten in jeder App ausführt.
-Sie nutzt einen AccessibilityService mit `canPerformGestures="true"`.
-Die App liest keine Bildschirminhalte.
+**Wisch- und Tipp-Gesten für jede Android-App.**
+
+GestureFlow scrollt und tippt für dich – in Instagram, TikTok, in Einstellungen oder in jeder anderen App. Die App nutzt einen Android AccessibilityService und führt echte Gesten aus. Sie liest keine Bildschirminhalte und sendet nichts ins Netz.
+
+## Screenshots
+
+| Hell | Auto-Scroll läuft | Dunkel |
+|---|---|---|
+| ![Hell](docs/01-light.jpg) | ![Auto-Scroll](docs/02-run.jpg) | ![Dunkel](docs/03-dark.jpg) |
 
 ## Funktionen
 
-- **Scrollen nach unten / oben** – die Geste dauert frei wählbar (80–800 ms).
+- **Nach unten und nach oben scrollen** – die Wisch-Geste dauert 80–800 ms.
 - **Doppeltipp (Like)** – zwei schnelle Tipps in der Bildschirmmitte.
-- **Auto-Scroll** – scrollt immer weiter. Die Pause ist einstellbar und leicht zufällig.
+- **Auto-Scroll** – scrollt im eingestellten Takt weiter, mit leicht zufälliger Pause.
 - **Like alle n Scrolls** – optional ein Doppeltipp nach jeder n-ten Wisch-Geste.
-- **Zufällige Abweichung** – Startpunkt, Endpunkt und Dauer ändern sich jedes Mal leicht.
-- **Dunkel / Hell / System** – eigenes Türkis als Akzentfarbe.
+- **Natürliche Gesten** – Startpunkt, Endpunkt und Dauer ändern sich bei jedem Wisch leicht (einstellbar von 0 bis 30 %).
+- **Dunkel, Hell oder System** – eigenes Türkis, kein Standard-Lila. Die Wahl bleibt gespeichert.
+- **Von außen startbar** – Samsung Routines, RegiStar und Tasker können jede Aktion direkt auslösen.
 
-## Von außen starten (Samsung Routines, RegiStar, Tasker)
+## Installieren
+
+Die fertige APK liegt bei den [Releases](../../releases/latest).
+
+1. APK auf das Handy laden und antippen. Bei „Unbekannte Apps installieren“ **Zulassen** wählen.
+2. **Einstellungen → Apps → GestureFlow → Menü (drei Punkte) → „Eingeschränkte Einstellungen zulassen“.** Ohne diesen Schritt bietet Samsung den Service nicht an.
+3. GestureFlow öffnen und auf **Service einschalten** tippen.
+4. In der Liste **GestureFlow – Gesten** einschalten und den Hinweis bestätigen.
+5. Der Punkt oben wird grün. Jetzt funktionieren die Test-Buttons.
+
+Android 11 oder neuer.
+
+## Von außen starten
 
 Die Activity `ActionShortcutActivity` hat kein Fenster. Sie führt eine Aktion aus und schließt sofort.
 
@@ -24,38 +43,24 @@ Die Activity `ActionShortcutActivity` hat kein Fenster. Sie führt eine Aktion a
 | Deep-Link | `gestureflow://action/DOUBLE_TAP_LIKE` |
 | Deep-Link | `gestureflow://action/AUTO_SCROLL_TOGGLE` |
 | Intent-Action | `com.gestureflow.action.TOGGLE_AUTO_SCROLL` |
-| Broadcast (Tasker / adb) | Action `com.gestureflow.action.COMMAND`, Extra `com.gestureflow.extra.COMMAND` mit dem Befehl |
+| Broadcast (Tasker / adb) | Action `com.gestureflow.action.COMMAND`, Extra `com.gestureflow.extra.COMMAND` |
 
 Befehle: `SCROLL_DOWN`, `SCROLL_UP`, `DOUBLE_TAP_LIKE`, `CLICK`, `AUTO_SCROLL_ON`, `AUTO_SCROLL_OFF`, `AUTO_SCROLL_TOGGLE`, `STOP`.
 
-adb-Beispiel:
-
 ```bash
-adb shell am broadcast -a com.gestureflow.action.COMMAND -p com.gestureflow --es com.gestureflow.extra.COMMAND SCROLL_DOWN
+adb shell am broadcast -a com.gestureflow.action.COMMAND -p com.gestureflow \
+  --es com.gestureflow.extra.COMMAND SCROLL_DOWN
 ```
 
-## APK bauen
+## Selbst bauen
 
 Voraussetzungen: JDK 17 und das Android SDK (Platform 35, Build-Tools 35).
 
 ```bash
-./gradlew assembleRelease
+gradle assembleRelease
 ```
 
-Die Datei liegt danach in `app/build/outputs/apk/release/app-release.apk`.
-Die Release-Variante ist mit dem Debug-Schlüssel signiert. So lässt sie sich ohne Keystore installieren.
-
-In Android Studio: **Build → Generate Signed Bundle / APK → APK**, oder einfach **Run**.
-
-## Installieren und einschalten
-
-1. APK auf das Handy kopieren und antippen. Bei der Warnung „Unbekannte Apps installieren“ **Zulassen** wählen.
-2. Öffne **Einstellungen → Apps → GestureFlow**.
-   Tippe oben auf das Menü (⋮) → **Eingeschränkte Einstellungen zulassen**.
-   Das ist bei Samsung nötig, sonst darf die App den Service nicht anbieten.
-3. Öffne GestureFlow und tippe auf **Service einschalten**.
-4. Wähle in der Liste **GestureFlow – Gesten** und schalte es ein. Bestätige den Hinweis.
-5. Zurück in GestureFlow: Der Punkt wird grün. Jetzt funktionieren die Test-Buttons.
+Oder das Projekt in Android Studio öffnen und **Run** drücken. Die Release-Variante ist mit dem Debug-Schlüssel signiert, damit sie ohne Keystore installiert werden kann. GitHub baut bei jedem Release-Tag automatisch eine APK (siehe `.github/workflows/release.yml`).
 
 ## Projektstruktur
 
@@ -79,4 +84,4 @@ app/src/main/
 
 ## Hinweis
 
-Gesten in fremden Apps können gegen deren Nutzungsbedingungen verstoßen. Nutze die App nur dort, wo es erlaubt ist.
+Die App führt Gesten in fremden Apps aus. Prüfe vorher, ob das dort erlaubt ist. Automatisches Liken und Scrollen kann gegen die Nutzungsbedingungen einer Plattform verstoßen.
