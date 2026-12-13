@@ -2,13 +2,11 @@
 
 **Wisch- und Tipp-Gesten für jede Android-App.**
 
-GestureFlow scrollt und tippt für dich – in Instagram, TikTok, in Einstellungen oder in jeder anderen App. Die App nutzt einen Android AccessibilityService und führt echte Gesten aus. Sie liest keine Bildschirminhalte und sendet nichts ins Netz.
+GestureFlow scrollt und tippt für dich – in Instagram, TikTok, in den Einstellungen oder in jeder anderen App. Die App nutzt einen Android AccessibilityService und führt echte Gesten aus. Sie liest keine Bildschirminhalte und sendet nichts ins Netz.
 
-## Screenshots
+## Aussehen
 
-| Hell | Auto-Scroll läuft | Dunkel |
-|---|---|---|
-| ![Hell](docs/01-light.jpg) | ![Auto-Scroll](docs/02-run.jpg) | ![Dunkel](docs/03-dark.jpg) |
+Alles ist abgerundet, ruhig und ohne Standard-Lila. Akzentfarbe ist ein Türkis. Die App hat einen hellen und einen dunklen Modus und folgt auf Wunsch dem System. Die Wahl bleibt gespeichert.
 
 ## Funktionen
 
@@ -17,7 +15,6 @@ GestureFlow scrollt und tippt für dich – in Instagram, TikTok, in Einstellung
 - **Auto-Scroll** – scrollt im eingestellten Takt weiter, mit leicht zufälliger Pause.
 - **Like alle n Scrolls** – optional ein Doppeltipp nach jeder n-ten Wisch-Geste.
 - **Natürliche Gesten** – Startpunkt, Endpunkt und Dauer ändern sich bei jedem Wisch leicht (einstellbar von 0 bis 30 %).
-- **Dunkel, Hell oder System** – eigenes Türkis, kein Standard-Lila. Die Wahl bleibt gespeichert.
 - **Von außen startbar** – Samsung Routines, RegiStar und Tasker können jede Aktion direkt auslösen.
 
 ## Installieren
