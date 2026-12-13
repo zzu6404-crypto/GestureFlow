@@ -13,8 +13,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.accessibility.AccessibilityEvent
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import kotlin.random.Random
 
 /**
@@ -26,7 +26,7 @@ import kotlin.random.Random
 class GestureControllerService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private lateinit var prefs: Prefs
+    private var prefs: Prefs? = null
 
     private var autoScrollOn = false
     private var scrollCountSinceLike = 0
@@ -35,7 +35,7 @@ class GestureControllerService : AccessibilityService() {
         override fun run() {
             if (!autoScrollOn) return
             scroll(down = true) {
-                val every = prefs.likeEveryNScrolls
+                val every = prefs?.likeEveryNScrolls ?: 0
                 if (every > 0) {
                     scrollCountSinceLike++
                     if (scrollCountSinceLike >= every) {
@@ -49,8 +49,8 @@ class GestureControllerService : AccessibilityService() {
     }
 
     private fun nextAutoDelay(): Long {
-        val base = prefs.autoIntervalMs
-        val jitter = prefs.autoJitterPercent / 100f
+        val base = prefs?.autoIntervalMs ?: GestureContract.DEFAULT_AUTO_INTERVAL_MS
+        val jitter = (prefs?.autoJitterPercent ?: 0) / 100f
         val factor = 1f + (Random.nextFloat() * 2f - 1f) * jitter
         return (base * factor).toLong().coerceAtLeast(300L)
     }
@@ -58,6 +58,7 @@ class GestureControllerService : AccessibilityService() {
     private val commandReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val command = intent?.getStringExtra(GestureContract.EXTRA_COMMAND)
+            Log.i(TAG, "Broadcast command: $command")
             if (!command.isNullOrBlank()) runCommand(command)
         }
     }
@@ -65,8 +66,12 @@ class GestureControllerService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         prefs = Prefs(this)
-        registerReceiver(commandReceiver, IntentFilter(GestureContract.ACTION_COMMAND), RECEIVER_EXPORTED)
-        connected = true
+        try {
+            registerReceiver(commandReceiver, IntentFilter(GestureContract.ACTION_COMMAND), RECEIVER_EXPORTED)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not register receiver", e)
+        }
+        instance = this
         broadcastState()
         Log.i(TAG, "Service connected")
     }
@@ -92,13 +97,14 @@ class GestureControllerService : AccessibilityService() {
         } catch (ignored: IllegalArgumentException) {
             // Receiver was not registered.
         }
-        connected = false
+        if (instance === this) instance = null
         broadcastState()
     }
 
     // ---------------------------------------------------------------- commands
 
     fun runCommand(command: String) {
+        Log.i(TAG, "Run command: $command")
         when (command.uppercase()) {
             GestureContract.CMD_SCROLL_DOWN -> scroll(down = true)
             GestureContract.CMD_SCROLL_UP -> scroll(down = false)
@@ -115,30 +121,28 @@ class GestureControllerService : AccessibilityService() {
     // ---------------------------------------------------------------- gestures
 
     /**
-     * Swipes a little more than half of the screen, with random start/end points and duration,
+     * Swipes a little less than half of the screen, with random start/end points and duration,
      * so the movement does not look mechanical.
      */
     fun scroll(down: Boolean, onDone: (() -> Unit)? = null) {
-        if (!connected) {
-            onDone?.invoke()
-            return
-        }
         val screen = screenSize()
         if (screen == null) {
+            Log.w(TAG, "No screen size")
             onDone?.invoke()
             return
         }
         val w = screen.x
         val h = screen.y
-        val jitter = prefs.jitterPercent / 100f
+        val jitter = (prefs?.jitterPercent ?: 0) / 100f
 
-        // Vertical length of the swipe: 55–70 % of the screen height.
-        val span = h * (0.55f + Random.nextFloat() * 0.15f)
+        // Vertical length of the swipe: 38-48 % of the height, so it stays away from the edges.
+        val span = h * (0.38f + Random.nextFloat() * 0.10f)
         val centerY = h * (0.5f + random(-0.04f, 0.04f))
         val half = span / 2f
 
-        val startY = if (down) centerY - half else centerY + half
-        val endY = if (down) centerY + half else centerY - half
+        // Finger moves up to read further down, and the other way round.
+        val startY = if (down) centerY + half else centerY - half
+        val endY = if (down) centerY - half else centerY + half
 
         val startX = w * (0.5f + random(-0.12f, 0.12f))
         val endX = startX + random(-0.03f, 0.03f)
@@ -146,7 +150,7 @@ class GestureControllerService : AccessibilityService() {
         val start = jitterPoint(PointF(startX, startY), w, h, jitter)
         val end = jitterPoint(PointF(endX, endY), w, h, jitter)
 
-        val baseDuration = prefs.scrollDurationMs.toLong()
+        val baseDuration = (prefs?.scrollDurationMs ?: GestureContract.DEFAULT_SCROLL_DURATION_MS).toLong()
         val durationFactor = 1.0 + random(-jitter, jitter).toDouble()
         val duration = (baseDuration * durationFactor)
             .toLong()
@@ -156,13 +160,14 @@ class GestureControllerService : AccessibilityService() {
             moveTo(start.x, start.y)
             lineTo(end.x, end.y)
         }
+        Log.i(TAG, "Swipe from (${start.x.toInt()},${start.y.toInt()}) to (${end.x.toInt()},${end.y.toInt()}) on ${w.toInt()}x${h.toInt()}")
         dispatch(path, duration, onDone)
     }
 
     /** Two quick taps in the middle of the screen, like the Instagram double-tap like. */
     fun doubleTapLike(onDone: (() -> Unit)? = null) {
         val point = likePoint()
-        if (point == null || !connected) {
+        if (point == null) {
             onDone?.invoke()
             return
         }
@@ -173,7 +178,7 @@ class GestureControllerService : AccessibilityService() {
 
     fun clickCenter(onDone: (() -> Unit)? = null) {
         val screen = screenSize()
-        if (screen == null || !connected) {
+        if (screen == null) {
             onDone?.invoke()
             return
         }
@@ -190,17 +195,17 @@ class GestureControllerService : AccessibilityService() {
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
         val ok = dispatchGesture(gesture, object : GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription?) {
+                Log.i(TAG, "Gesture completed")
                 onDone?.invoke()
             }
 
             override fun onCancelled(gestureDescription: GestureDescription?) {
+                Log.w(TAG, "Gesture cancelled")
                 onDone?.invoke()
             }
         }, null)
-        if (!ok) {
-            Log.w(TAG, "Gesture was not dispatched")
-            onDone?.invoke()
-        }
+        Log.i(TAG, "dispatchGesture ok=$ok duration=$durationMs")
+        if (!ok) onDone?.invoke()
     }
 
     // ---------------------------------------------------------------- auto scroll
@@ -225,11 +230,13 @@ class GestureControllerService : AccessibilityService() {
         }
     }
 
+    fun isAutoScrollOn(): Boolean = autoScrollOn
+
     private fun broadcastState() {
         val intent = Intent(GestureContract.ACTION_STATE)
             .setPackage(packageName)
             .putExtra(GestureContract.EXTRA_AUTO_SCROLL_ON, autoScrollOn)
-            .putExtra(GestureContract.EXTRA_SERVICE_ON, connected)
+            .putExtra(GestureContract.EXTRA_SERVICE_ON, instance != null)
         sendBroadcast(intent)
     }
 
@@ -272,8 +279,7 @@ class GestureControllerService : AccessibilityService() {
         private const val DOUBLE_TAP_GAP_MS = 110L
 
         @Volatile
-        private var connected = false
-
-        fun isConnected(): Boolean = connected
+        var instance: GestureControllerService? = null
+            private set
     }
 }
