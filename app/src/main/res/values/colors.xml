@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#0FA37F</color>
+    <color name="brand_dark">#0B8166</color>
+    <color name="brand_container_light">#D8F5EC</color>
+    <color name="brand_container_dark">#0E3B31</color>
+    <color name="accent_on">#16C98D</color>
+    <color name="danger">#E5534B</color>
+    <color name="danger_container_light">#FDE7E5</color>
+    <color name="danger_container_dark">#3D1B1A</color>
+
+    <color name="surface_light">#F4F6F8</color>
+    <color name="card_light">#FFFFFF</color>
+    <color name="text_light">#12181F</color>
+    <color name="text_light_secondary">#5B6672</color>
+    <color name="outline_light">#E2E6EB</color>
+
+    <color name="surface_dark">#0F1317</color>
+    <color name="card_dark">#181E24</color>
+    <color name="text_dark">#EEF2F5</color>
+    <color name="text_dark_secondary">#98A3AE</color>
+    <color name="outline_dark">#29323B</color>
+
+    <color name="ic_launcher_background">#0FA37F</color>
+</resources>

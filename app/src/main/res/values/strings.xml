@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GestureFlow</string>
+    <string name="service_label">GestureFlow – Gesten</string>
+    <string name="service_description">Führt Wisch-, Tipp- und Doppeltipp-Gesten in anderen Apps aus. Die App liest keine Bildschirminhalte.</string>
+
+    <string name="subtitle">Wisch- und Tipp-Gesten für jede App</string>
+
+    <string name="status_off">Service ist aus</string>
+    <string name="status_off_sub">Schalte ihn unten in den Eingabehilfe-Einstellungen ein.</string>
+    <string name="status_on">Service ist an</string>
+    <string name="status_on_sub">Gesten können jetzt gesendet werden.</string>
+    <string name="settings_button_off">Service einschalten</string>
+    <string name="settings_button_on">Eingabehilfe öffnen</string>
+    <string name="find_app_in_list">Suche „GestureFlow“ in der Liste und schalte es ein.</string>
+    <string name="service_needed">Der Service ist aus. Schalte ihn zuerst ein.</string>
+    <string name="action_sent">Gesendet: %1$s</string>
+
+    <string name="section_tests">Testen</string>
+    <string name="action_scroll_down">Nach unten scrollen</string>
+    <string name="action_scroll_up">Nach oben scrollen</string>
+    <string name="action_double_tap">Doppeltipp (Like)</string>
+    <string name="action_auto_on">Auto-Scroll einschalten</string>
+    <string name="action_auto_off">Auto-Scroll ausschalten</string>
+    <string name="auto_state_off">Auto-Scroll aus</string>
+    <string name="auto_state_on">Auto-Scroll läuft</string>
+    <string name="auto_state_service_off">Auto-Scroll – Service aus</string>
+
+    <string name="section_gesture">Geste</string>
+    <string name="label_duration">Dauer der Wisch-Geste</string>
+    <string name="label_jitter">Zufällige Abweichung</string>
+    <string name="label_interval">Pause im Auto-Scroll</string>
+    <string name="label_like_every">Like alle n Scrolls</string>
+    <string name="hint_interval">in Sekunden</string>
+    <string name="hint_like_every">0 = aus, z. B. 3</string>
+    <string name="interval_error">Bitte %1$d bis %2$d Sekunden.</string>
+    <string name="saved">Gespeichert</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="percent_value">± %1$d %%</string>
+
+    <string name="section_design">Design</string>
+    <string name="label_dark">Dunkel</string>
+    <string name="theme_system">System</string>
+
+    <string name="section_trigger">Von außen starten</string>
+    <string name="trigger_hint">Routines, RegiStar oder Tasker können diese App direkt aufrufen. Die Aktion läuft sofort und das Fenster schließt sich.</string>
+    <string name="trigger_link">gestureflow://action/SCROLL_DOWN\nAuch: SCROLL_UP, DOUBLE_TAP_LIKE, AUTO_SCROLL_TOGGLE</string>
+
+    <string name="section_howto">So geht es</string>
+    <string name="howto_text">1. Service oben einschalten.\n2. Öffne die App, in der du scrollen willst, z. B. Instagram.\n3. Tippe hier auf einen Test-Button. Der Service arbeitet im Hintergrund.</string>
+</resources>
