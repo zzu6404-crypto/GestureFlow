@@ -1,0 +1,76 @@
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Take screenshots in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell settings put secure enabled_accessibility_services com.gestureflow/com.gestureflow.GestureControllerService
+            adb shell settings put secure accessibility_enabled 1
+            adb shell cmd uimode night no
+            sleep 5
+            adb shell am start -n com.gestureflow/.MainActivity
+            sleep 5
+            adb exec-out screencap -p > docs/01-light.png
+            adb shell am broadcast -a com.gestureflow.action.COMMAND -p com.gestureflow --es com.gestureflow.extra.COMMAND AUTO_SCROLL_ON
+            sleep 3
+            adb exec-out screencap -p > docs/02-run.png
+            adb shell am broadcast -a com.gestureflow.action.COMMAND -p com.gestureflow --es com.gestureflow.extra.COMMAND AUTO_SCROLL_OFF
+            adb shell am broadcast -a com.gestureflow.action.COMMAND -p com.gestureflow --es com.gestureflow.extra.COMMAND SCROLL_UP
+            sleep 2
+            adb shell cmd uimode night yes
+            adb shell am start -S -n com.gestureflow/.MainActivity
+            sleep 4
+            adb shell settings put secure enabled_accessibility_services com.gestureflow/com.gestureflow.GestureControllerService
+            adb shell settings put secure accessibility_enabled 1
+            sleep 4
+            adb shell am start -n com.gestureflow/.MainActivity
+            sleep 3
+            adb exec-out screencap -p > docs/03-dark.png
+
+      - name: Shrink screenshots
+        run: |
+          for f in docs/*.png; do
+            convert "$f" -resize 720x -quality 82 "${f%.png}.jpg"
+          done
+          rm -f docs/*.png
+          ls -l docs
+
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git commit -m "Add app screenshots" || echo "nothing to commit"
+          git push
