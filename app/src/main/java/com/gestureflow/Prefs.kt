@@ -24,6 +24,11 @@ class Prefs(context: Context) {
         get() = sp.getInt("auto_jitter", GestureContract.DEFAULT_JITTER_PERCENT)
         set(value) = sp.edit { putInt("auto_jitter", value) }
 
+    /** 0 = follow system, 1 = light, 2 = dark. */
+    var nightMode: Int
+        get() = sp.getInt("night_mode", 0)
+        set(value) = sp.edit { putInt("night_mode", value) }
+
     /** 0 = never tap; otherwise every n-th scroll gesture also taps like. */
     var likeEveryNScrolls: Int
         get() = sp.getInt("like_every", GestureContract.DEFAULT_LIKE_EVERY_N_SCROLLS)

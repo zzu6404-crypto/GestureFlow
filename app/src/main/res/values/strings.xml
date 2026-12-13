@@ -14,6 +14,7 @@
     <string name="settings_button_on">Eingabehilfe öffnen</string>
     <string name="find_app_in_list">Suche „GestureFlow“ in der Liste und schalte es ein.</string>
     <string name="service_needed">Der Service ist aus. Schalte ihn zuerst ein.</string>
+    <string name="service_waking">Service startet. Tippe noch einmal.</string>
     <string name="action_sent">Gesendet: %1$s</string>
 
     <string name="section_tests">Testen</string>

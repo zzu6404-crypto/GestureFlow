@@ -40,9 +40,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        prefs = Prefs(this)
+        applySavedTheme()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        prefs = Prefs(this)
 
         statusDot = findViewById(R.id.statusDot)
         statusTitle = findViewById(R.id.statusTitle)
@@ -63,7 +64,7 @@ class MainActivity : AppCompatActivity() {
             trigger(GestureContract.CMD_DOUBLE_TAP_LIKE)
         }
         autoButton.setOnClickListener {
-            if (GestureControllerService.isConnected()) {
+            if (isServiceReady()) {
                 trigger(GestureContract.CMD_AUTO_SCROLL_TOGGLE)
             } else {
                 openAccessibilitySettings()
@@ -95,13 +96,27 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- actions
 
+    private fun isServiceReady(): Boolean =
+        ServiceUtils.isAccessibilityServiceEnabled(this) && GestureControllerService.instance != null
+
+    /**
+     * Runs the command right away when the service lives in this process.
+     * Falls back to a broadcast, which external triggers use too.
+     */
     private fun trigger(command: String) {
         if (!ServiceUtils.isAccessibilityServiceEnabled(this)) {
             Toast.makeText(this, R.string.service_needed, Toast.LENGTH_SHORT).show()
             openAccessibilitySettings()
             return
         }
-        GestureCommands.send(this, command)
+        val service = GestureControllerService.instance
+        if (service != null) {
+            service.runCommand(command)
+        } else {
+            GestureCommands.send(this, command)
+            Toast.makeText(this, R.string.service_waking, Toast.LENGTH_SHORT).show()
+            return
+        }
         val label = when (command) {
             GestureContract.CMD_SCROLL_DOWN -> getString(R.string.action_scroll_down)
             GestureContract.CMD_SCROLL_UP -> getString(R.string.action_scroll_up)
@@ -109,6 +124,7 @@ class MainActivity : AppCompatActivity() {
             else -> command
         }
         Toast.makeText(this, getString(R.string.action_sent, label), Toast.LENGTH_SHORT).show()
+        statusSub.postDelayed({ refresh() }, 400)
     }
 
     private fun openAccessibilitySettings() {
@@ -118,7 +134,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun refresh() {
         val enabled = ServiceUtils.isAccessibilityServiceEnabled(this)
-        val autoRunning = enabled && GestureControllerService.isConnected() && autoOn
+        val service = GestureControllerService.instance
+        autoOn = service?.isAutoScrollOn() ?: false
+        val autoRunning = enabled && service != null && autoOn
 
         statusDot.background?.setTint(getColor(if (enabled) R.color.accent_on else R.color.danger))
         statusTitle.setText(if (enabled) R.string.status_on else R.string.status_off)
@@ -137,15 +155,27 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- settings
 
+    private fun applySavedTheme() {
+        AppCompatDelegate.setDefaultNightMode(
+            when (prefs.nightMode) {
+                1 -> AppCompatDelegate.MODE_NIGHT_NO
+                2 -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            }
+        )
+    }
+
     private fun setupThemeSwitch() {
         val themeSwitch = findViewById<SwitchCompat>(R.id.themeSwitch)
         themeSwitch.isChecked = isDark()
         themeSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.nightMode = if (checked) 2 else 1
             AppCompatDelegate.setDefaultNightMode(
                 if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
             )
         }
         findViewById<MaterialButton>(R.id.themeSystemButton).setOnClickListener {
+            prefs.nightMode = 0
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         }
     }
